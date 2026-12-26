@@ -57,17 +57,15 @@ const elsewhereOf = (player: Player) => [...players.values()].filter(other => sh
 export function elsewhere(ctx: Context, player: Player) {
   if (!player.available) return null
   const others = elsewhereOf(player).sort((one, other) => Number(other.playback_state === 'playing') - Number(one.playback_state === 'playing') || byName(one, other)).slice(0, most.rooms)
-  return {
-    note: others.length ? '' : 'Nothing plays in other rooms',
-    items: others.map(other => {
-      const song = playing(other)!.current_item, item = song?.media_item, extra = together(other).size - 1
-      return {
-        id: other.player_id, room: short(other.name, 70) + (other.type !== 'group' && extra ? ` + ${extra}` : ''), playing: other.playback_state === 'playing',
-        title: short(item?.name || other.current_media?.title || song?.name), artist: short(artists(item) || other.current_media?.artist, longest.line),
-        picture: picture(ctx, song?.image, 512) ?? picture(ctx, cover(item), 512) ?? pictured(ctx, other.current_media?.image_url),
-      }
-    }),
-  }
+  const items = others.map(other => {
+    const song = playing(other)!.current_item, item = song?.media_item, extra = together(other).size - 1
+    return {
+      id: other.player_id, room: short(other.name, 70) + (other.type !== 'group' && extra ? ` + ${extra}` : ''), playing: other.playback_state === 'playing',
+      title: short(item?.name || other.current_media?.title || song?.name), artist: short(artists(item) || other.current_media?.artist, longest.line),
+      picture: picture(ctx, song?.image, 512) ?? picture(ctx, cover(item), 512) ?? pictured(ctx, other.current_media?.image_url),
+    }
+  })
+  return { note: items.length ? '' : 'Nothing plays in other rooms', cover: items[0]?.picture ?? null, items }
 }
 export async function bring(ctx: Context, player: Player, args: Record<string, unknown>) {
   const other = elsewhereOf(player).find(({ player_id }) => player_id === args.id)

@@ -2,9 +2,10 @@ import { defineRuntimeModule } from 'haku-sdk/runtime'
 import type { RuntimeReport, RuntimeResource } from 'haku-sdk/runtime'
 import { version } from './api.ts'
 import type { Context, Player } from './api.ts'
-import { elsewhere, group, library, listening, queue } from './capabilities.ts'
+import { elsewhere, group, library, listening, page, queue } from './capabilities.ts'
 import * as figures from './figures.ts'
 import { connect, hear, lead, players, read, shown, upToDate } from './house.ts'
+import * as everything from './page.ts'
 import * as songs from './queue.ts'
 import * as rooms from './rooms.ts'
 import * as shelves from './shelves.ts'
@@ -15,7 +16,7 @@ const prefix = 'player/', whole = 'listening'
 const speaker = (key: string) => key.startsWith(prefix) ? players.get(key.slice(prefix.length)) : undefined
 
 /** What each speaker reports as it changes, by capability. */
-const parts: Record<string, (ctx: Context, player: Player) => unknown> = { [media]: speakers.report, [queue.name]: songs.report, [group.name]: rooms.group, [elsewhere.name]: rooms.elsewhere }
+const parts: Record<string, (ctx: Context, player: Player) => unknown> = { [media]: speakers.report, [queue.name]: songs.report, [group.name]: rooms.group, [elsewhere.name]: rooms.elsewhere, [page.name]: everything.report }
 const reportsOf = (ctx: Context, player: Player): RuntimeReport[] => Object.entries(parts).map(([capability, report]) => ({ key: prefix + player.player_id, capability, value: report(ctx, player) }))
 
 /** Trouble with one part leaves the others. */
@@ -90,6 +91,7 @@ export const { identify, catalog, refresh, report, message, invoke } = defineRun
       else if (capability === queue.name) await songs.control(ctx, player, action, args)
       else if (capability === group.name) await rooms.regroup(ctx, player, action, args)
       else if (capability === elsewhere.name) await rooms.bring(ctx, player, args)
+      else if (capability === page.name) await everything.control(ctx, player, action, args)
       else if (capability === library.name) await shelves.play(ctx, player, args)
       else return 'declined'
       return 'accepted'

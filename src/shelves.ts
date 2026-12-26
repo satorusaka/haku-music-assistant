@@ -62,7 +62,7 @@ export async function report(ctx: Context, shelf: unknown) {
     const item = items[row * 4 + place]
     return (['id', 'title', 'line', 'picture'] as const).map(part => [part + (place + 1), item?.[part] ?? null])
   })]))
-  return { title, note: items.length ? '' : empty, items, rows }
+  return { title, note: items.length ? '' : empty, cover: items[0]?.picture ?? null, items, rows }
 }
 
 export async function play(ctx: Context, player: Player, args: Record<string, unknown>) {

@@ -1,5 +1,5 @@
 import { defineExtension } from 'haku-sdk/extension'
-import { elsewhere, group, library, listening, queue } from './src/capabilities.ts'
+import { elsewhere, group, library, listening, page, queue } from './src/capabilities.ts'
 
 export default defineExtension({
   id: 'satorusaka.music-assistant',
@@ -10,7 +10,7 @@ export default defineExtension({
   version: '1.0.0',
   haku: '0.2.0',
   widgets: [],
-  capabilities: [queue, group, elsewhere, library, listening],
+  capabilities: [queue, group, elsewhere, library, listening, page],
   settings: [
     { key: 'address', label: 'Music Assistant address', type: 'address', placeholder: 'http://192.168.1.20:8095' },
     { key: 'token', label: 'Long-lived access token', secret: true },

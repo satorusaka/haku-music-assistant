@@ -5,6 +5,7 @@ export const longest = { name: 96, line: 64, picture: 160 }
 
 const count = { type: 'integer', minimum: 0 } as const
 const flag = { type: 'boolean' } as const
+const seconds = { type: 'number', nullable: true } as const
 const words = (maxLength: number) => ({ type: 'string', maxLength }) as const
 const maybe = (maxLength: number) => ({ type: 'string', maxLength, nullable: true }) as const
 const picture = { type: 'string', maxLength: longest.picture, format: 'picture', nullable: true } as const
@@ -13,7 +14,7 @@ const list = <I>(maxItems: number, items: I) => ({ type: 'array' as const, maxIt
 const byId = { args: object({ id: words(40) }) }
 
 /** The most of each that a report lists. A page of covers has rows of four. */
-export const most = { songs: 40, speakers: 24, rooms: 12, covers: 28, artists: 10, days: 7 }
+export const most = { songs: 40, speakers: 24, rooms: 12, covers: 28, artists: 10, days: 7, pageSongs: 30, pageSpeakers: 12 }
 
 /**
  * The songs of one speaker, the current one first. `fixed` ones are already loading and can't be removed. The rest of the
@@ -22,9 +23,9 @@ export const most = { songs: 40, speakers: 24, rooms: 12, covers: 28, artists: 1
 export const queue = defineCapability({
   name: 'satorusaka.music-assistant.queue.v1',
   report: object({
-    note: words(80), playing: flag, liked: { type: 'boolean', nullable: true }, until: maybe(32), left: { type: 'number', nullable: true }, following: count,
+    note: words(80), playing: flag, liked: { type: 'boolean', nullable: true }, until: maybe(32), left: seconds, following: count,
     next: { ...object({ title: words(longest.name), artist: words(longest.line), picture }), nullable: true },
-    items: list(most.songs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: { type: 'number', nullable: true }, now: flag, fixed: flag })),
+    items: list(most.songs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: seconds, now: flag, fixed: flag })),
   }),
   actions: { play: byId, remove: byId, like: { args: object({ on: flag }) } },
 })
@@ -43,20 +44,20 @@ export const group = defineCapability({
   },
 })
 
-/** What other rooms play, which `bring` moves to this speaker. */
+/** What other rooms play, which `bring` moves to this speaker. `cover` is the first one's picture. */
 export const elsewhere = defineCapability({
   name: 'satorusaka.music-assistant.elsewhere.v1',
-  report: object({ note: words(80), items: list(most.rooms, object({ id: words(128), room: words(80), title: words(longest.name), artist: words(longest.line), picture, playing: flag })) }),
+  report: object({ note: words(80), cover: picture, items: list(most.rooms, object({ id: words(128), room: words(80), title: words(longest.name), artist: words(longest.line), picture, playing: flag })) }),
   actions: { bring: { args: object({ id: words(128) }) } },
 })
 
 const cover = (place: number) => ({ [`id${place}`]: maybe(16), [`title${place}`]: maybe(longest.line), [`line${place}`]: maybe(longest.line), [`picture${place}`]: picture })
 
-/** One shelf of the library, as `items` and as `rows` of four. */
+/** One shelf of the library, as `items` and as `rows` of four. `cover` is the first one's picture. */
 export const library = defineCapability({
   name: 'satorusaka.music-assistant.library.v1',
   report: object({
-    title: words(32), note: words(80),
+    title: words(32), note: words(80), cover: picture,
     items: list(most.covers, object({ id: words(16), title: words(longest.line), line: words(longest.line), picture })),
     rows: list(most.covers / 4, object({ row: words(8), ...cover(1), ...cover(2), ...cover(3), ...cover(4) })),
   }),
@@ -72,4 +73,21 @@ export const listening = defineCapability({
     artists: list(most.artists, object({ id: words(16), name: words(longest.line), picture, time: words(24), share: { type: 'number' } })),
   }),
   actions: {},
+})
+
+/** All of the Music page in one, so that the household picks its speaker once. `items` start after the current song. */
+export const page = defineCapability({
+  name: 'satorusaka.music-assistant.page.v1',
+  report: object({
+    note: words(80), state: { type: 'string', maxLength: 16, enum: ['playing', 'paused', 'idle'] }, title: maybe(longest.name), artist: maybe(longest.line), album: maybe(longest.name), artwork: picture,
+    duration: seconds, position: seconds, positionAt: maybe(32), shuffle: { type: 'boolean', nullable: true }, seek: flag, volume: { type: 'integer', minimum: 0, maximum: 100, nullable: true },
+    liked: { type: 'boolean', nullable: true }, until: maybe(32), left: seconds,
+    items: list(most.pageSongs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: seconds, fixed: flag })),
+    speakers: list(most.pageSpeakers, object({ id: words(128), name: words(80), member: flag, fixed: flag })),
+  }),
+  actions: {
+    play: { args: object({}) }, pause: { args: object({}) }, next: { args: object({}) }, previous: { args: object({}) }, seek: { args: object({ position: { type: 'number', minimum: 0, maximum: 604_800 } }) }, setShuffle: { args: object({ shuffle: flag }) },
+    setVolume: { args: object({ volume: { type: 'integer', minimum: 0, maximum: 100 } }) },
+    like: { args: object({ on: flag }) }, jump: byId, remove: byId, add: { args: object({ id: words(128) }) }, leave: { args: object({ id: words(128) }) },
+  },
 })

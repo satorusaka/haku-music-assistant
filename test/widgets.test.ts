@@ -94,7 +94,7 @@ test('a like made elsewhere shows here, and another person’s doesn’t', async
   music.event('favorite_updated', 'library://track/s1', { uri: 'library://track/s1', favorite: true, user_id: 'someone' })
   music.event('favorite_updated', 'library://track/s1', { uri: 'library://track/s1', favorite: true, user_id: 'haku' })
   const reports = await music.until(reports => reports.some(({ value }) => value?.liked === true))
-  assert.equal(reports.filter(({ value }) => value?.liked).length, 1)
+  assert.equal(reports.filter(({ capability, value }) => capability.endsWith('queue.v1') && value?.liked).length, 1)
 })
 
 const grouped = (home: Home) => {
@@ -154,8 +154,8 @@ test('− and + add up when tapped quickly, and stop at the ends', async () => {
 test('Play here has what other rooms play, and moves it here', async () => {
   await using music = await start(home => { grouped(home); home.queues[2] = queueOf('bedroom', [song('b1', 'Fern Light', 'Juniper Coast', 'c')], { state: 'paused' }); Object.assign(home.players[2], { playback_state: 'paused' }) })
   await music.module.catalog()
-  const { note, items } = await music.report('player/patio', 'elsewhere')
-  assert.equal(note, '')
+  const { note, cover, items } = await music.report('player/patio', 'elsewhere')
+  assert.deepEqual([note, cover], ['', art('a', 512)])
   assert.deepEqual(items, [
     { id: 'living', room: 'Living room + 1', title: 'Low Season', artist: 'Violet Hour', picture: art('a', 512), playing: true },
     { id: 'bedroom', room: 'Bedroom', title: 'Fern Light', artist: 'Juniper Coast', picture: art('c', 512), playing: false },
@@ -169,7 +169,7 @@ test('Play here has what other rooms play, and moves it here', async () => {
 test('Play here says when nothing plays elsewhere', async () => {
   await using music = await start()
   await music.module.catalog()
-  assert.deepEqual(await music.report(living, 'elsewhere'), { note: 'Nothing plays in other rooms', items: [] })
+  assert.deepEqual(await music.report(living, 'elsewhere'), { note: 'Nothing plays in other rooms', cover: null, items: [] })
 })
 
 const shelves = (home: Home) => {
@@ -185,7 +185,9 @@ test('the Library has a shelf of covers, as a list and as rows of four', async (
   const recents = await shelf(music, 'recents')
   assert.deepEqual([recents.title, recents.note, recents.items.map(({ title, line, picture }: any) => [title, line, picture])], ['Recents', '', [['Sunday morning', 'Playlist', null], ['Marigold', 'Saffron Lane', art('d')]]])
   assert.deepEqual([recents.rows.length, recents.rows[0].title1, recents.rows[0].title2, recents.rows[0].id3], [1, 'Sunday morning', 'Marigold', null])
+  assert.equal(recents.cover, null, 'the first one has no picture')
   const lists = await shelf(music, 'playlists')
+  assert.equal(lists.cover, art('e'))
   assert.deepEqual([lists.title, lists.items.length, lists.rows.length], ['Playlists', 28, 7])
   assert.equal((await shelf(music, 'radio')).note, 'No radio stations yet')
 })
@@ -275,4 +277,28 @@ test('the longest names fit in a report', async () => {
   await music.module.catalog()
   await music.module.refresh(['player/p1'])
   await music.module.report('player/p1', 'satorusaka.music-assistant.library.v1', { shelf: 'recents' })
+})
+
+test('the Music page has the song, the queue and the speakers in one', async () => {
+  await using music = await start(home => { grouped(home); home.players[0].playback_state = 'paused' })
+  await music.module.catalog()
+  const page = await music.report(living, 'page'), media = (await music.module.refresh([living])).find(({ capability }) => capability === 'media.playback.v1')!.value as any
+  for (const field of ['state', 'title', 'artist', 'album', 'artwork', 'duration', 'position', 'positionAt', 'shuffle']) assert.deepEqual(page[field], media[field] ?? null, field)
+  assert.deepEqual([page.liked, page.volume, page.left, page.items.map(({ id }: any) => id)], [false, 33, 480, ['s2', 's3']], 'the current song is the large one, so the list has what follows')
+  assert.deepEqual(page.speakers.map(({ id, member, fixed }: any) => [id, member, fixed]), [['living', true, true], ['bedroom', false, false], ['kitchen', true, false]])
+})
+
+test('everything on the Music page works', async () => {
+  await using music = await start(grouped)
+  await music.module.catalog()
+  music.commands.length = 0
+  for (const [action, args] of [['pause', {}], ['next', {}], ['previous', {}], ['seek', { position: 12 }], ['setShuffle', { shuffle: true }], ['setVolume', { volume: 20 }], ['jump', { id: 's3' }], ['remove', { id: 's2' }], ['like', { on: true }], ['add', { id: 'bedroom' }], ['leave', { id: 'kitchen' }]] as const) assert.equal(await music.tap(living, 'page', action, args), 'accepted', action)
+  assert.deepEqual(music.commands.map(({ command }) => command), ['players/cmd/pause', 'players/cmd/next', 'players/cmd/previous', 'players/cmd/seek', 'player_queues/shuffle', 'players/cmd/group_volume', 'player_queues/play_index', 'player_queues/delete_item', 'music/favorites/set_item', 'players/cmd/set_members', 'players/cmd/set_members'])
+})
+
+test('the Music page says what a speaker that isn’t playing the queue does', async () => {
+  await using music = await start()
+  await music.module.catalog()
+  const { note, items, state } = await music.report(kitchen, 'page')
+  assert.deepEqual([note, items, state], ['Nothing up next', [], 'idle'])
 })
