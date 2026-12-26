@@ -1,0 +1,28 @@
+import { defineExtension } from 'haku-sdk/extension'
+import { elsewhere, group, library, listening, queue } from './src/capabilities.ts'
+
+export default defineExtension({
+  id: 'satorusaka.music-assistant',
+  title: 'Music Assistant',
+  description: 'The queue, library and speaker groups of your own Music Assistant.',
+  icon: 'library_music',
+  repository: 'satorusaka/haku-music-assistant',
+  version: '1.0.0',
+  haku: '0.2.0',
+  widgets: [],
+  capabilities: [queue, group, elsewhere, library, listening],
+  settings: [
+    { key: 'address', label: 'Music Assistant address', type: 'address', placeholder: 'http://192.168.1.20:8095' },
+    { key: 'token', label: 'Long-lived access token', secret: true },
+  ],
+  apiKey: { setting: 'token' },
+  runtime: {
+    module: 'src/module.ts',
+    refreshSeconds: 60,
+    actions: true,
+    live: true,
+    local: [{ setting: 'address', protocols: ['http', 'https', 'ws', 'wss'], purpose: 'Reads your speakers, queue and library, and plays, pauses, groups or changes them when you tap a control' }],
+    sendTo: { token: ['local:address'] },
+    events: [{ kind: 'media.playing', suggests: 'cover' }],
+  },
+})
