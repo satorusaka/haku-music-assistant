@@ -49,9 +49,9 @@ export const tap = (action: Action, label: string, args: Record<string, WidgetRe
 export const pages = (source: WidgetRef, limit: number, height: number, id: string, row: (item: Item) => WidgetNode) => fitList(source, {
   limit, key: item => item[id]!, overflow: 'page', row: item => modify(row(item), frame({ width: 'fill', height })),
 })
-/** A list that slowly scrolls by itself when it is longer than its tile. */
-export const scrolling = (source: WidgetRef, limit: number, air: number, row: (item: Item) => WidgetNode) => fitList(source, {
-  limit, overflow: 'scroll', row: item => modify(row(item), padding({ horizontal: 0, vertical: air })),
+/** As many rows as fit, without saying what is left out. */
+export const fitting = (source: WidgetRef, limit: number, height: number, row: (item: Item) => WidgetNode) => fitList(source, {
+  limit, remainder: false, row: item => modify(row(item), frame({ width: 'fill', height })),
 })
 export const accent = (node: WidgetNode) => paint(node, 'accent')
 export const bar = (percent: WidgetRef, height = 4) => modify(scene('fill', [

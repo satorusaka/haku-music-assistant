@@ -522,7 +522,7 @@ var __module = (() => {
         picture: picture2(ctx, song?.image, 512) ?? picture2(ctx, cover2(item), 512) ?? pictured(ctx, other.current_media?.image_url)
       };
     });
-    return { note: items.length ? "" : "Nothing plays in other rooms", cover: items[0]?.picture ?? null, items };
+    return { note: items.length ? "" : "Nothing plays elsewhere", cover: items[0]?.picture ?? null, items };
   }
   async function bring(ctx, player, args) {
     const other = elsewhereOf(player).find(({ player_id }) => player_id === args.id);

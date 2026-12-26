@@ -177,7 +177,7 @@ test('Play here has what other rooms play, and moves it here', async () => {
 test('Play here says when nothing plays elsewhere', async () => {
   await using music = await start()
   await music.module.catalog()
-  assert.deepEqual(await music.report(living, 'elsewhere'), { note: 'Nothing plays in other rooms', cover: null, items: [] })
+  assert.deepEqual(await music.report(living, 'elsewhere'), { note: 'Nothing plays elsewhere', cover: null, items: [] })
 })
 
 const shelves = (home: Home) => {

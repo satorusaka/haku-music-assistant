@@ -22,7 +22,7 @@
     },
     {
       "path": "release/satorusaka.music-assistant.listening.widget.json",
-      "sha256": "4dc0b7fae6c2a471b8910ece4dff2b6dc3b4c0f904a3a36983911cec1c87d8d9"
+      "sha256": "86f758d8569b37470d7938a5df9c7ac2c0386dda56e342d4d8a36014299b1826"
     },
     {
       "path": "release/satorusaka.music-assistant.page.widget.json",
@@ -93,7 +93,7 @@
   "runtime": {
     "module": {
       "path": "release/runtime.js",
-      "sha256": "4b1926c2174e6763e69cb97f1a70f2621d4291da6d63d5102c24dbd4c639eb62"
+      "sha256": "7bf7dc8d9e2f7f06cc690c4795a767b40b35e4f2720f2d678c2fa63b0569311c"
     },
     "refreshSeconds": 60,
     "actions": true,

@@ -1,7 +1,7 @@
 import { clip, frame, icon, image, input, level, mapClamp, modify, preview, rect, repeatList, scene, sceneSize, stack, sub, text, value, when } from 'haku-sdk/widgets'
 import type { WidgetNode, WidgetRef } from 'haku-sdk/widgets'
 import { listening as capability, most } from './capabilities.ts'
-import { bar, caption, column, cover, firm, is, line, lines, make, name, quiet, scrolling, spread, titled, unless, wide } from './parts.ts'
+import { bar, caption, column, cover, firm, fitting, is, line, lines, make, name, quiet, spread, titled, unless, wide } from './parts.ts'
 import type { Item } from './parts.ts'
 import * as sample from './sample.ts'
 
@@ -21,5 +21,5 @@ const artist = (item: Item) => line(10, cover(item.picture!, 32, 16, 'person'), 
 export default preview(make('listening', 'Listening', [listening], {
   '2x2': some(spread(4, caption('bar_chart', 'This week'), lines(6, total(28), days(34, false)))),
   '4x2': some(spread(4, titled('bar_chart', 'This week', songs), total(28), days(26, true))),
-  '4x4..4x6': some(column(8, titled('bar_chart', 'This week', songs), total(40), days(64, true), scrolling(l('artists'), most.artists, 6, artist))),
+  '4x4..4x6': some(column(8, titled('bar_chart', 'This week', songs), total(40), days(64, true), fitting(l('artists'), most.artists, 36, artist))),
 }), { at: sample.at, zone: sample.zone, reports: { listening: sample.listening } })

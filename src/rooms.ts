@@ -66,7 +66,7 @@ export function elsewhere(ctx: Context, player: Player) {
       picture: picture(ctx, song?.image, 512) ?? picture(ctx, cover(item), 512) ?? pictured(ctx, other.current_media?.image_url),
     }
   })
-  return { note: items.length ? '' : 'Nothing plays in other rooms', cover: items[0]?.picture ?? null, items }
+  return { note: items.length ? '' : 'Nothing plays elsewhere', cover: items[0]?.picture ?? null, items }
 }
 export async function bring(ctx: Context, player: Player, args: Record<string, unknown>) {
   const other = elsewhereOf(player).find(({ player_id }) => player_id === args.id)
