@@ -1,5 +1,5 @@
 // The library, a shelf at a time.
-import { artists, call, cover, picture, short } from './api.ts'
+import { artists, call, cover, inFours, picture, short } from './api.ts'
 import type { Context, Item, Player } from './api.ts'
 import { longest, most } from './capabilities.ts'
 import { lead, playing } from './house.ts'
@@ -51,17 +51,15 @@ function read(ctx: Context, name: Name) {
   return items
 }
 
-export async function report(ctx: Context, shelf: unknown) {
+export async function report(ctx: Context, shelf?: unknown, tap?: unknown) {
+  const how = tap === 'next' || tap === 'add' ? tap : 'now'
   const name = typeof shelf === 'string' && shelf in shelves ? shelf as Name : 'recents', { title, empty } = shelves[name]
   const items = (await read(ctx, name)).filter(({ uri, is_playable }) => uri && is_playable !== false).slice(0, most.covers).map(item => {
     const key = id(item.uri)
     covers.set(key, item)
-    return { id: key, title: short(item.name, longest.line), line: short(artists(item) || (kinds[item.media_type] ?? ''), longest.line), picture: picture(ctx, cover(item)) }
+    return { id: key, title: short(item.name, longest.line), line: short(artists(item) || (kinds[item.media_type] ?? ''), longest.line), picture: picture(ctx, cover(item)), how }
   })
-  const rows = Array.from({ length: Math.ceil(items.length / 4) }, (_, row) => Object.fromEntries([['row', String(row)], ...[0, 1, 2, 3].flatMap(place => {
-    const item = items[row * 4 + place]
-    return (['id', 'title', 'line', 'picture'] as const).map(part => [part + (place + 1), item?.[part] ?? null])
-  })]))
+  const rows = inFours(items, 'id', 'title', 'line', 'picture').map(row => ({ ...row, how }))
   return { title, note: items.length ? '' : empty, cover: items[0]?.picture ?? null, items, rows }
 }
 

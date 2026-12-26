@@ -16,7 +16,7 @@ export function report(ctx: Context, player: Player) {
     note, state, title: cut(media.title, longest.name), artist: cut(media.artist, longest.line), album: cut(media.album, longest.name), artwork, duration, position, positionAt, shuffle, seek: supports.seek,
     volume: group.volume, liked, until, left,
     items: queue.items.filter(({ now }) => !now).slice(0, most.pageSongs).map(({ now, ...song }) => song),
-    speakers: group.speakers.slice(0, most.pageSpeakers).map(({ id, name, member, fixed }) => ({ id, name, member, fixed })),
+    speakers: group.rows.slice(0, most.pageSpeakers / 4),
   }
 }
 

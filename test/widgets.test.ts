@@ -109,7 +109,7 @@ test('Speakers has this one and those that can join it, with what each does', as
     { id: 'living', name: 'Living room', detail: 'Low Season', member: true, fixed: true, volume: 35 },
     { id: 'bedroom', name: 'Bedroom', detail: 'Playing Fern Light', member: false, fixed: false, volume: 30 },
     { id: 'kitchen', name: 'Kitchen', detail: 'Grouped', member: true, fixed: false, volume: 31 },
-  ] })
+  ], rows: [{ row: '0', id1: 'living', name1: 'Living room', member1: true, fixed1: true, id2: 'bedroom', name2: 'Bedroom', member2: false, fixed2: false, id3: 'kitchen', name3: 'Kitchen', member3: true, fixed3: false, id4: null, name4: null, member4: null, fixed4: null }] })
   assert.deepEqual(await music.report(kitchen, 'group'), report, 'the same from the other one')
 })
 
@@ -201,6 +201,13 @@ test('a cover plays on this speaker, now, next or at the end', async () => {
   assert.equal(await music.tap(living, 'library', 'play', { id: 'unknown', how: 'now' }), 'declined')
 })
 
+test('a cover knows what the widget does with a tap', async () => {
+  await using music = await start(shelves)
+  await music.module.catalog()
+  const { items, rows } = await music.module.report(living, 'satorusaka.music-assistant.library.v1', { shelf: 'recents', tap: 'add' }) as any
+  assert.deepEqual([items[0].how, rows[0].how, (await shelf(music, 'recents')).items[0].how], ['add', 'add', 'now'])
+})
+
 test('a shelf is read once for all speakers, and recents again after something plays', async () => {
   await using music = await start(shelves)
   await music.ready()
@@ -285,7 +292,7 @@ test('the Music page has the song, the queue and the speakers in one', async () 
   const page = await music.report(living, 'page'), media = (await music.module.refresh([living])).find(({ capability }) => capability === 'media.playback.v1')!.value as any
   for (const field of ['state', 'title', 'artist', 'album', 'artwork', 'duration', 'position', 'positionAt', 'shuffle']) assert.deepEqual(page[field], media[field] ?? null, field)
   assert.deepEqual([page.liked, page.volume, page.left, page.items.map(({ id }: any) => id)], [false, 33, 480, ['s2', 's3']], 'the current song is the large one, so the list has what follows')
-  assert.deepEqual(page.speakers.map(({ id, member, fixed }: any) => [id, member, fixed]), [['living', true, true], ['bedroom', false, false], ['kitchen', true, false]])
+  assert.deepEqual(page.speakers, (await music.report(living, 'group')).rows)
 })
 
 test('everything on the Music page works', async () => {

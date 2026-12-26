@@ -1,5 +1,5 @@
 // Which speakers play together, and what plays elsewhere.
-import { artists, call, cover, picture, pictured, short } from './api.ts'
+import { artists, call, cover, inFours, picture, pictured, short } from './api.ts'
 import type { Context, Player } from './api.ts'
 import { longest, most } from './capabilities.ts'
 import { lead, players, playing, queues, shown } from './house.ts'
@@ -23,13 +23,14 @@ export function group(_: Context, player: Player) {
   if (!player.available) return null
   const { first, members, speakers } = candidates(player)
   const volume = grouped(first) ? first.group_volume : level(first)
+  const items = speakers.map(speaker => ({
+    id: speaker.player_id, name: short(speaker.name, 80), member: members.has(speaker.player_id), fixed: fixed(first, speaker), volume: speaker.type === 'group' ? null : level(speaker),
+    detail: speaker === first ? (active(first) ? short(title(first)) : first.powered === false ? 'Off' : '')
+      : members.has(speaker.player_id) ? 'Grouped' : speaker.powered === false ? 'Off' : speaker.playback_state === 'playing' ? short(`Playing ${title(speaker)}`) : '',
+  }))
   return {
-    note: speakers.length > 1 ? '' : short(`${player.name} can’t play together with others`, 80), volume: volume === null ? null : Math.round(volume), together: speakers.filter(({ player_id }) => members.has(player_id)).length,
-    speakers: speakers.map(speaker => ({
-      id: speaker.player_id, name: short(speaker.name, 80), member: members.has(speaker.player_id), fixed: fixed(first, speaker), volume: speaker.type === 'group' ? null : level(speaker),
-      detail: speaker === first ? (active(first) ? short(title(first)) : first.powered === false ? 'Off' : '')
-        : members.has(speaker.player_id) ? 'Grouped' : speaker.powered === false ? 'Off' : speaker.playback_state === 'playing' ? short(`Playing ${title(speaker)}`) : '',
-    })),
+    note: items.length > 1 ? '' : short(`${player.name} can’t play together with others`, 80), volume: volume === null ? null : Math.round(volume),
+    together: items.filter(({ member }) => member).length, speakers: items, rows: inFours(items, 'id', 'name', 'member', 'fixed'),
   }
 }
 

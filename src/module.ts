@@ -67,12 +67,12 @@ export const { identify, catalog, refresh, report, message, invoke } = defineRun
     news(reports)
     const slow = await Promise.all(keys.map(async (key): Promise<RuntimeReport> => key === whole
       ? { key, capability: listening.name, value: await part(ctx, figures.report(ctx)) }
-      : { key, capability: library.name, value: speaker(key)?.available ? await part(ctx, shelves.report(ctx, 'recents')) : null }))
+      : { key, capability: library.name, value: speaker(key)?.available ? await part(ctx, shelves.report(ctx)) : null }))
     return [...reports, ...slow]
   },
 
-  /** The Library widget says which shelf it shows. */
-  report: (ctx, { capability, settings }) => capability === library.name ? shelves.report(ctx, settings.shelf) : null,
+  /** The Library widget says which shelf it shows, and what a tap does. */
+  report: (ctx, { capability, settings }) => capability === library.name ? shelves.report(ctx, settings.shelf, settings.tap) : null,
 
   async message(ctx, events) {
     const { listed, changed, played } = await hear(ctx, events)

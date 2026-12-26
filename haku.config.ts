@@ -1,5 +1,10 @@
 import { defineExtension } from 'haku-sdk/extension'
 import { elsewhere, group, library, listening, page, queue } from './src/capabilities.ts'
+import libraryWidget from './src/library.ts'
+import listeningWidget from './src/listening.ts'
+import music from './src/music-page.ts'
+import { hereWidget, speakersWidget } from './src/speaker-widgets.ts'
+import upNext from './src/up-next.ts'
 
 export default defineExtension({
   id: 'satorusaka.music-assistant',
@@ -8,8 +13,8 @@ export default defineExtension({
   icon: 'library_music',
   repository: 'satorusaka/haku-music-assistant',
   version: '1.0.0',
-  haku: '0.2.0',
-  widgets: [],
+  haku: '0.2.1',
+  widgets: [upNext, libraryWidget, speakersWidget, hereWidget, listeningWidget, music],
   capabilities: [queue, group, elsewhere, library, listening, page],
   settings: [
     { key: 'address', label: 'Music Assistant address', type: 'address', placeholder: 'http://192.168.1.20:8095' },

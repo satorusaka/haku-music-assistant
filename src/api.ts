@@ -55,3 +55,8 @@ export function picture(ctx: Context, image: Picture, size: 160 | 256 | 512 = 25
 export const pictured = (ctx: Context, url: string | null | undefined) => picture(ctx, { proxy_id: /\/imageproxy\/([\da-f]{64})(?:[?/]|$)/.exec(url ?? '')?.[1] }, 512)
 export const cover = (item: Item | null | undefined): Picture => item && (item.image ?? item.metadata?.images?.find(image => image?.type === 'thumb') ?? (item.album ? cover(item.album) : null))
 export const artists = (item: Item | null | undefined) => (item?.artists ?? []).map(({ name }) => name).filter(Boolean).join(', ')
+
+/** Things in rows of four, each part with the number of its place: `id1` to `id4`. A short row has nulls. */
+export const inFours = <T extends Record<string, unknown>>(items: T[], ...parts: (keyof T & string)[]) => Array.from({ length: Math.ceil(items.length / 4) }, (_, row): Record<string, unknown> => ({
+  row: String(row), ...Object.fromEntries([0, 1, 2, 3].flatMap(place => parts.map(part => [part + (place + 1), items[row * 4 + place]?.[part] ?? null]))),
+}))

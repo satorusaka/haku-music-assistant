@@ -11,7 +11,12 @@ const maybe = (maxLength: number) => ({ type: 'string', maxLength, nullable: tru
 const picture = { type: 'string', maxLength: longest.picture, format: 'picture', nullable: true } as const
 const object = <P extends Record<string, unknown>>(properties: P) => ({ type: 'object' as const, required: Object.keys(properties), properties })
 const list = <I>(maxItems: number, items: I) => ({ type: 'array' as const, maxItems, items })
+const how = { type: 'string' as const, maxLength: 8, enum: ['now', 'next', 'add'] as string[] } satisfies { type: 'string'; maxLength: number; enum: string[] }
+/** One of the four places in a row. A button only knows its own row, so what lies side by side comes in rows. */
+const four = <P>(place: (at: number) => P) => ({ row: words(8), ...place(1), ...place(2), ...place(3), ...place(4) })
 const byId = { args: object({ id: words(40) }) }
+
+const switchable = (place: number) => ({ [`id${place}`]: maybe(128), [`name${place}`]: maybe(80), [`member${place}`]: { type: 'boolean', nullable: true } as const, [`fixed${place}`]: { type: 'boolean', nullable: true } as const })
 
 /** The most of each that a report lists. A page of covers has rows of four. */
 export const most = { songs: 40, speakers: 24, rooms: 12, covers: 28, artists: 10, days: 7, pageSongs: 30, pageSpeakers: 12 }
@@ -36,6 +41,7 @@ export const group = defineCapability({
   report: object({
     note: words(80), volume: { type: 'integer', minimum: 0, maximum: 100, nullable: true }, together: count,
     speakers: list(most.speakers, object({ id: words(128), name: words(80), detail: words(200), member: flag, fixed: flag, volume: { type: 'integer', minimum: 0, maximum: 100, nullable: true } })),
+    rows: list(most.speakers / 4, object(four(switchable))),
   }),
   actions: {
     add: { args: object({ id: words(128) }) }, remove: { args: object({ id: words(128) }) },
@@ -58,10 +64,10 @@ export const library = defineCapability({
   name: 'satorusaka.music-assistant.library.v1',
   report: object({
     title: words(32), note: words(80), cover: picture,
-    items: list(most.covers, object({ id: words(16), title: words(longest.line), line: words(longest.line), picture })),
-    rows: list(most.covers / 4, object({ row: words(8), ...cover(1), ...cover(2), ...cover(3), ...cover(4) })),
+    items: list(most.covers, object({ id: words(16), title: words(longest.line), line: words(longest.line), picture, how })),
+    rows: list(most.covers / 4, object({ ...four(cover), how })),
   }),
-  actions: { play: { args: object({ id: words(16), how: { type: 'string', maxLength: 8, enum: ['now', 'next', 'add'] } }) } },
+  actions: { play: { args: object({ id: words(16), how }) } },
 })
 
 /** The last seven days of the user whose token Haku has. `share` is out of 100, the busiest day or the top artist. */
@@ -83,7 +89,7 @@ export const page = defineCapability({
     duration: seconds, position: seconds, positionAt: maybe(32), shuffle: { type: 'boolean', nullable: true }, seek: flag, volume: { type: 'integer', minimum: 0, maximum: 100, nullable: true },
     liked: { type: 'boolean', nullable: true }, until: maybe(32), left: seconds,
     items: list(most.pageSongs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: seconds, fixed: flag })),
-    speakers: list(most.pageSpeakers, object({ id: words(128), name: words(80), member: flag, fixed: flag })),
+    speakers: list(most.pageSpeakers / 4, object(four(switchable))),
   }),
   actions: {
     play: { args: object({}) }, pause: { args: object({}) }, next: { args: object({}) }, previous: { args: object({}) }, seek: { args: object({ position: { type: 'number', minimum: 0, maximum: 604_800 } }) }, setShuffle: { args: object({ shuffle: flag }) },
