@@ -17,7 +17,7 @@ Your speakers also work with Haku's own media widgets, and a display can show it
 
 ## Set it up
 
-You need Music Assistant 2.11 or newer, and Haku 0.2.1 or newer.
+You need Music Assistant 2.11 or newer, and Haku 0.3.0 or newer.
 
 1. In Music Assistant, open **Settings → Users** and add a user for Haku with the ordinary role, not an administrator. If you limit which speakers or music that user may use, Haku has the same limits.
 2. Sign in as that user, open **Settings → Profile → Security** and choose **Create new token**.
