@@ -11,6 +11,10 @@
     "haku": "0.2.1"
   },
   "sdk": "0.7.0",
+  "iconFile": {
+    "path": "release/icon.png",
+    "sha256": "ff9ef59c275c2c616b1c6c8415670550872ae9e025e13a58ef56010956b054d9"
+  },
   "widgets": [
     {
       "path": "release/satorusaka.music-assistant.library.widget.json",
@@ -74,11 +78,16 @@
       {
         "key": "token",
         "label": "Long-lived access token",
-        "secret": true
+        "secret": true,
+        "maxLength": 1024
       }
     ],
     "apiKey": {
-      "setting": "token"
+      "setting": "token",
+      "create": {
+        "setting": "address",
+        "path": "/#/settings/profile"
+      }
     }
   },
   "runtime": {

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+
+// `haku verify` checks that the release matches the source and that Haku accepts it. These are the promises to the Owner.
+const read = async (path: string) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8'))
+const { widgets, connection, runtime } = await read('haku-extension.json')
+
+test('the release has six widgets, and asks for an address and a token', () => {
+  assert.equal(widgets.length, 6)
+  assert.deepEqual(connection.settings.map(({ key, secret = false }: { key: string; secret?: boolean }) => [key, secret]), [['address', false], ['token', true]])
+})
+
+test('only Music Assistant gets the token, and nothing else is reached', () => {
+  assert.deepEqual(runtime.network ?? [], [])
+  assert.deepEqual(runtime.local.map(({ setting }: { setting: string }) => setting), ['address'])
+  assert.deepEqual(runtime.sendTo, { token: ['local:address'] })
+})

@@ -11,6 +11,7 @@ export default defineExtension({
   title: 'Music Assistant',
   description: 'The queue, library and speaker groups of your own Music Assistant.',
   icon: 'library_music',
+  iconFile: 'icon.png',
   repository: 'satorusaka/haku-music-assistant',
   version: '1.0.0',
   haku: '0.2.1',
@@ -18,9 +19,9 @@ export default defineExtension({
   capabilities: [queue, group, elsewhere, library, listening, page],
   settings: [
     { key: 'address', label: 'Music Assistant address', type: 'address', placeholder: 'http://192.168.1.20:8095' },
-    { key: 'token', label: 'Long-lived access token', secret: true },
+    { key: 'token', label: 'Long-lived access token', secret: true, maxLength: 1024 },
   ],
-  apiKey: { setting: 'token' },
+  apiKey: { setting: 'token', create: { setting: 'address', path: '/#/settings/profile' } },
   runtime: {
     module: 'src/module.ts',
     refreshSeconds: 60,

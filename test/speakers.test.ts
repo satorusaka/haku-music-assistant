@@ -176,3 +176,9 @@ test('a position that only moved on with the clock is not news', async () => {
   music.event('queue_time_updated', 'living', 90)
   await music.until(reports => reports.some(({ key, value }) => key === 'player/living' && value?.position === 90))
 })
+
+test('takes a token as long as Music Assistant’s, which grows with the names in it', async () => {
+  // A real one has 428 characters for a four-letter user name.
+  await using music = await start(() => {}, { token: 'x'.repeat(900) })
+  await refused(music.module.catalog(), /new one/)
+})
