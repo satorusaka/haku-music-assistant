@@ -30,7 +30,7 @@ export const queue = defineCapability({
   report: object({
     note: words(80), playing: flag, liked: { type: 'boolean', nullable: true }, until: maybe(32), left: seconds, following: count,
     next: { ...object({ title: words(longest.name), artist: words(longest.line), picture }), nullable: true },
-    items: list(most.songs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: seconds, now: flag, fixed: flag })),
+    items: list(most.songs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: words(12), now: flag, fixed: flag })),
   }),
   actions: { play: byId, remove: byId, like: { args: object({ on: flag }) } },
 })
@@ -88,7 +88,7 @@ export const page = defineCapability({
     note: words(80), state: { type: 'string', maxLength: 16, enum: ['playing', 'paused', 'idle'] }, title: maybe(longest.name), artist: maybe(longest.line), album: maybe(longest.name), artwork: picture,
     duration: seconds, position: seconds, positionAt: maybe(32), shuffle: { type: 'boolean', nullable: true }, seek: flag, volume: { type: 'integer', minimum: 0, maximum: 100, nullable: true },
     liked: { type: 'boolean', nullable: true }, until: maybe(32), left: seconds,
-    items: list(most.pageSongs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: seconds, fixed: flag })),
+    items: list(most.pageSongs, object({ id: words(40), title: words(longest.name), artist: words(longest.line), picture, length: words(12), fixed: flag })),
     speakers: list(most.pageSpeakers / 4, object(four(switchable))),
   }),
   actions: {

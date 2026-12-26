@@ -36,12 +36,16 @@ const next = column(12, apart(12, name('Up next', 18), firm(line(14, left, pager
   when(fitList(p('items'), { limit: most.pageSongs, key: item => item.id!, overflow: 'page', row: item => modify(song(item), frame({ width: 'fill', height: 56 })) }), queued))
 
 const room = (item: Item, glyph: Glyph) => line(6, icon(glyph, undefined, 18), name(item.name!, 14))
-const rooms = (rows: number) => modify(lines(0, fitList(p('speakers'), { limit: rows, key: row => row.row!, remainder: false, row: row => modify(stack({ axis: 'horizontal', align: 'center', justify: 'start', gap: 10 },
-  ...places(row, 'id', 'name', 'member', 'fixed').flatMap(item => [
-    when(button(undefined, page.action('leave'), { label: 'Remove', args: { id: item.id! }, shape: 'pill', look: 'accent', style: () => room(item, 'check') }), is(item.member!, true), is(item.fixed!, false)),
-    when(modify(room(item, 'speaker'), padding({ horizontal: 14, vertical: 9 }), background('accentWash'), clip(20)), is(item.member!, true), is(item.fixed!, true)),
-    when(button(undefined, page.action('add'), { label: 'Add', args: { id: item.id! }, shape: 'pill', style: () => room(item, 'add') }), is(item.member!, false)),
-  ])), frame({ width: 'fill', height: 44 })) })), frame({ width: 'fill', height: rows * 52 }))
+const switches = (items: Item[]) => stack({ axis: 'horizontal', align: 'center', gap: 10 }, ...items.flatMap(item => [
+  when(button(undefined, page.action('leave'), { label: 'Remove', args: { id: item.id! }, shape: 'wide', look: 'accent', style: () => room(item, 'check') }), is(item.member!, true), is(item.fixed!, false)),
+  when(modify(stack({ axis: 'horizontal', align: 'center', justify: 'center', gap: 6, fill: true }, icon('speaker', undefined, 18), name(item.name!, 14)), padding({ horizontal: 14, vertical: 0 }), frame({ width: 'fill', height: 30 }), background('accentWash'), clip(15)), is(item.member!, true), is(item.fixed!, true)),
+  when(button(undefined, page.action('add'), { label: 'Add', args: { id: item.id! }, shape: 'wide', style: () => room(item, 'add') }), is(item.member!, false)),
+]))
+/** The first four speakers, two on a line where it is narrow. */
+const rooms = (narrow = false) => modify(lines(0, fitList(p('speakers'), { limit: 1, key: row => row.row!, remainder: false, row: row => {
+  const items = places(row, 'id', 'name', 'member', 'fixed')
+  return modify(narrow ? lines(10, switches(items.slice(0, 2)), switches(items.slice(2))) : lines(0, switches(items)), frame({ width: 'fill' }))
+} })), frame({ width: 'fill', height: narrow ? 98 : 44 }))
 
 const wallpaper = shader('meshGradient', { colors: imageColors(p('artwork')), speed: 0.15 })
 const beside = (gap: number, ...nodes: WidgetNode[]) => stack({ axis: 'horizontal', align: 'stretch', gap, fill: true }, ...nodes)
@@ -50,8 +54,8 @@ const resting = (across: boolean) => stack({ axis: across ? 'horizontal' : 'vert
 const player = (title: number) => stack({ axis: 'vertical', align: 'stretch', gap: 18 }, words(title), position(true), controls(40), volume)
 
 export default preview(make('page', 'Music', [page], {
-  'page/landscape': { padding: inset, background: wallpaper, root: column(20, beside(28, square(14), wide(stack({ axis: 'vertical', align: 'stretch', justify: 'center', fill: true }, player(30)))), rooms(1)), ambient: resting(true) },
-  'page/regular/landscape': { padding: inset, background: wallpaper, root: column(24, beside(40, wide(column(18, art(16), player(30))), wide(next)), rooms(1)), ambient: resting(true) },
-  'page/portrait': { padding: inset, background: wallpaper, root: column(20, art(16), player(30), rooms(1)), ambient: resting(false) },
-  'page/regular/portrait': { padding: inset, background: wallpaper, root: column(24, beside(28, modify(art(16), frame({ width: 260 })), wide(stack({ axis: 'vertical', align: 'stretch', justify: 'center', fill: true }, player(30)))), next, rooms(1)), ambient: resting(false) },
+  'page/landscape': { padding: inset, background: wallpaper, root: column(20, beside(28, square(14), wide(stack({ axis: 'vertical', align: 'stretch', justify: 'center', fill: true }, player(30)))), rooms()), ambient: resting(true) },
+  'page/regular/landscape': { padding: inset, background: wallpaper, root: column(24, beside(40, wide(column(18, art(16), player(30))), wide(next)), rooms()), ambient: resting(true) },
+  'page/portrait': { padding: inset, background: wallpaper, root: column(20, art(16), player(30), rooms(true)), ambient: resting(false) },
+  'page/regular/portrait': { padding: inset, background: wallpaper, root: column(24, stack({ axis: 'horizontal', align: 'center', gap: 28 }, modify(art(16), frame({ width: 260, height: 260 })), wide(stack({ axis: 'vertical', align: 'stretch', justify: 'center', fill: true }, player(30)))), next, rooms()), ambient: resting(false) },
 }), { at: sample.at, zone: sample.zone, reports: { page: sample.page } })

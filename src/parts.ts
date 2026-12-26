@@ -26,13 +26,15 @@ export const firm = (node: WidgetNode) => modify(node, layoutPriority(1))
 
 export const name = (words: Words, points = 13, most = 1) => text(words as WidgetRef, 'body', { size: points, weight: 'medium', lines: most, leading: 'normal' })
 export const quiet = (words: Words, points = 11, ink: 'secondary' | 'tertiary' = 'secondary') => level(text(words as WidgetRef, 'body', { size: points, lines: 1, leading: 'normal' }), ink)
-export const length = (of: WidgetRef, points = 11) => value(of, { format: 'duration', style: 'minutes', level: 'tertiary', typography: { size: points } })
+export const length = (of: WidgetRef, points = 11) => quiet(of, points, 'tertiary')
 
+/** As high as the arrows of a list, also while there are none. */
+const top = (gap: number, ...nodes: WidgetNode[]) => nodes.length > 1 ? modify(apart(gap, ...nodes), frame({ width: 'fill', height: 30 })) : apart(gap, ...nodes)
 /** Says whose music it is, and what the tile shows. */
-export const titled = (glyph: Glyph, title: Words, ...end: WidgetNode[]) => apart(8,
+export const titled = (glyph: Glyph, title: Words, ...end: WidgetNode[]) => top(8,
   line(6, level(icon(glyph, undefined, 16), 'secondary'), level(name(typeof title === 'string' ? `Music Assistant · ${title}` : joined(' · ', 'Music Assistant', title as WidgetRef)), 'secondary')), ...end)
 /** The same in a small tile, or on top of a picture. */
-export const caption = (glyph: Glyph, title: Words, ...end: WidgetNode[]) => apart(6, line(5, level(icon(glyph, undefined, 15), 'secondary'), level(name(title, 12), 'secondary')), ...end)
+export const caption = (glyph: Glyph, title: Words, ...end: WidgetNode[]) => top(6, line(5, level(icon(glyph, undefined, 15), 'secondary'), level(name(title, 12), 'secondary')), ...end)
 
 /** The tile, or a line in its middle when there is nothing to show. */
 export const unless = (glyph: Glyph, note: WidgetRef) => (node: WidgetNode) => column(0,
@@ -41,7 +43,7 @@ export const unless = (glyph: Glyph, note: WidgetRef) => (node: WidgetNode) => c
 
 export const cover = (source: WidgetRef, side: number, corner = 6, glyph: Glyph = 'music_note') => modify(image(source, level(icon(glyph, undefined, Math.round(side * 0.42)), 'tertiary')), frame({ width: side, height: side }), clip(corner))
 /** Something of our own that can be tapped. */
-export const tap = (action: Action, label: string, args: Record<string, WidgetRef | string | number | boolean>, node: WidgetNode) => button(undefined, action, { label, args, plain: true, style: () => node })
+export const tap = (action: Action, label: string, args: Record<string, WidgetRef | string | number | boolean>, node: WidgetNode) => button(undefined, action, { label, args, plain: true, style: () => stack({ axis: 'horizontal', align: 'center', fill: true }, wide(node)) })
 
 /** A list whose arrows turn its pages, for rows with buttons. */
 export const pages = (source: WidgetRef, limit: number, height: number, id: string, row: (item: Item) => WidgetNode) => fitList(source, {
@@ -58,3 +60,6 @@ export const bar = (percent: WidgetRef, height = 4) => modify(scene('fill', [
 
 /** The parts of each place in a row of four, as if it were an item of its own. */
 export const places = (row: Item, ...parts: string[]): Item[] => [1, 2, 3, 4].map(place => Object.fromEntries(parts.map(part => [part, row[part + place]!])))
+
+/** One cover as a whole small tile, in the picture's colour. */
+export const single = (source: WidgetRef, words: WidgetNode[], beside: WidgetNode, ...end: WidgetNode[]) => spread(4, stack({ axis: 'horizontal', align: 'start', justify: 'between', gap: 8 }, cover(source, end.length ? 44 : 64, 9), beside), lines(0, ...words), ...end)

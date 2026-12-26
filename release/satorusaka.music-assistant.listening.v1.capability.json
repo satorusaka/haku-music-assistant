@@ -1,0 +1,99 @@
+{
+  "name": "satorusaka.music-assistant.listening.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "note",
+      "hours",
+      "minutes",
+      "songs",
+      "days",
+      "artists"
+    ],
+    "properties": {
+      "note": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "hours": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minutes": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "songs": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "days": {
+        "type": "array",
+        "maxItems": 7,
+        "items": {
+          "type": "object",
+          "required": [
+            "at",
+            "songs",
+            "share",
+            "today"
+          ],
+          "properties": {
+            "at": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "songs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "share": {
+              "type": "number"
+            },
+            "today": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "artists": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "picture",
+            "time",
+            "share"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 16
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "picture": {
+              "type": "string",
+              "maxLength": 160,
+              "format": "picture",
+              "nullable": true
+            },
+            "time": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "share": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {}
+}

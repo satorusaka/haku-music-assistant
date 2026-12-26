@@ -14,9 +14,9 @@ test('Up next has the current song first, then the next ones', async () => {
     // 180 seconds of the current song and 300 of the others.
     note: '', playing: true, liked: false, until: time(480), left: null, following: 2, next: { title: 'Hedgerow', artist: 'Nora Vale', picture: art('b', 160) },
     items: [
-      { id: 's1', title: 'Low Season', artist: 'Violet Hour', picture: art('a', 160), length: 200, now: true, fixed: true },
-      { id: 's2', title: 'Hedgerow', artist: 'Nora Vale', picture: art('b', 160), length: 200, now: false, fixed: false },
-      { id: 's3', title: 'Petals', artist: 'Ida Bloom', picture: null, length: 100, now: false, fixed: false },
+      { id: 's1', title: 'Low Season', artist: 'Violet Hour', picture: art('a', 160), length: '3:20', now: true, fixed: true },
+      { id: 's2', title: 'Hedgerow', artist: 'Nora Vale', picture: art('b', 160), length: '3:20', now: false, fixed: false },
+      { id: 's3', title: 'Petals', artist: 'Ida Bloom', picture: null, length: '1:40', now: false, fixed: false },
     ],
   })
 })
@@ -35,6 +35,14 @@ test('a long queue starts at the current song, holds forty, and doesn’t guess 
   const { items, until, left, following } = await music.report(living, 'queue')
   assert.deepEqual([items.length, items[0].id, items.at(-1).id, until, left, following], [40, 'n7', 'n46', null, null, 92])
   assert.deepEqual(items.map((item: any) => item.fixed).slice(0, 3), [true, true, false])
+})
+
+test('a song’s length reads as on a player', async () => {
+  for (const [duration, length] of [[7, '0:07'], [3599.6, '1:00:00'], [3725, '1:02:05'], [null, ''], [0, '']] as const) {
+    await using music = await start(home => { home.songs.living = home.songs.living!.map(song => ({ ...song, duration })) })
+    await music.module.catalog()
+    assert.equal((await music.report(living, 'queue')).items[1].length, length)
+  }
 })
 
 test('a queue that repeats, or has a song without a length, has no end', async () => {

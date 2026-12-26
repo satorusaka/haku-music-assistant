@@ -2,7 +2,7 @@
 export const at = '2026-12-26T19:48:00', zone = 'Asia/Singapore'
 const songs = [['Low Season', 'Violet Hour', 218], ['Hedgerow', 'Nora Vale', 187], ['Paper Lanterns', 'The Slow Coast', 241], ['Marigold', 'Saffron Lane', 203], ['Undertow', 'Violet Hour', 256], ['Field Notes', 'Ida Bloom', 172], ['Evening Tide', 'Juniper Coast', 229], ['Fern Light', 'Juniper Coast', 194], ['Great Wave', 'Kanagawa', 312], ['Petals', 'Ida Bloom', 165]] as const
 const picture = (index: number) => `demo.picture.${index % 6 + 1}`
-const items = songs.map(([title, artist, length], index) => ({ id: `s${index}`, title, artist, picture: picture(index), length, now: index === 0, fixed: index === 0 }))
+const items = songs.map(([title, artist, length], index) => ({ id: `s${index}`, title, artist, picture: picture(index), length: `${Math.floor(length / 60)}:${String(length % 60).padStart(2, '0')}`, now: index === 0, fixed: index === 0 }))
 const inFours = (items: Record<string, unknown>[], ...parts: string[]) => Array.from({ length: Math.ceil(items.length / 4) }, (_, row) => ({ row: String(row), ...Object.fromEntries([0, 1, 2, 3].flatMap(place => parts.map(part => [part + (place + 1), items[row * 4 + place]?.[part] ?? null]))) }))
 export const queue = { note: '', playing: true, liked: true, until: '2026-12-26T12:25:00Z', left: null, following: 9, next: { title: 'Hedgerow', artist: 'Nora Vale', picture: picture(1) }, items }
 

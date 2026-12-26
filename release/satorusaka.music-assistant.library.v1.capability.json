@@ -1,0 +1,224 @@
+{
+  "name": "satorusaka.music-assistant.library.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "title",
+      "note",
+      "cover",
+      "items",
+      "rows"
+    ],
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "cover": {
+        "type": "string",
+        "maxLength": 160,
+        "format": "picture",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 28,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "line",
+            "picture",
+            "how"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 16
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "line": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "picture": {
+              "type": "string",
+              "maxLength": 160,
+              "format": "picture",
+              "nullable": true
+            },
+            "how": {
+              "type": "string",
+              "maxLength": 8,
+              "enum": [
+                "now",
+                "next",
+                "add"
+              ]
+            }
+          }
+        }
+      },
+      "rows": {
+        "type": "array",
+        "maxItems": 7,
+        "items": {
+          "type": "object",
+          "required": [
+            "row",
+            "id1",
+            "title1",
+            "line1",
+            "picture1",
+            "id2",
+            "title2",
+            "line2",
+            "picture2",
+            "id3",
+            "title3",
+            "line3",
+            "picture3",
+            "id4",
+            "title4",
+            "line4",
+            "picture4",
+            "how"
+          ],
+          "properties": {
+            "row": {
+              "type": "string",
+              "maxLength": 8
+            },
+            "id1": {
+              "type": "string",
+              "maxLength": 16,
+              "nullable": true
+            },
+            "title1": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "line1": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "picture1": {
+              "type": "string",
+              "maxLength": 160,
+              "format": "picture",
+              "nullable": true
+            },
+            "id2": {
+              "type": "string",
+              "maxLength": 16,
+              "nullable": true
+            },
+            "title2": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "line2": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "picture2": {
+              "type": "string",
+              "maxLength": 160,
+              "format": "picture",
+              "nullable": true
+            },
+            "id3": {
+              "type": "string",
+              "maxLength": 16,
+              "nullable": true
+            },
+            "title3": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "line3": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "picture3": {
+              "type": "string",
+              "maxLength": 160,
+              "format": "picture",
+              "nullable": true
+            },
+            "id4": {
+              "type": "string",
+              "maxLength": 16,
+              "nullable": true
+            },
+            "title4": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "line4": {
+              "type": "string",
+              "maxLength": 64,
+              "nullable": true
+            },
+            "picture4": {
+              "type": "string",
+              "maxLength": 160,
+              "format": "picture",
+              "nullable": true
+            },
+            "how": {
+              "type": "string",
+              "maxLength": 8,
+              "enum": [
+                "now",
+                "next",
+                "add"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {
+    "play": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id",
+          "how"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "how": {
+            "type": "string",
+            "maxLength": 8,
+            "enum": [
+              "now",
+              "next",
+              "add"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

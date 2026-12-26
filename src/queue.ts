@@ -9,6 +9,13 @@ const words = (ctx: Context, { name, image, media_item: item }: Song) => ({ titl
 const locked = (queue: Queue) => queue.current_index === null ? -1 : Math.max(queue.current_index, queue.last_locked_index ?? -1)
 const places = (queue: Queue) => upcoming(queue).map((song, index) => ({ song, now: index === 0 && queue.current_index !== null, fixed: (queue.current_index ?? 0) + index <= locked(queue) }))
 
+/** "3:20", or "1:02:05" for a long one. */
+function clock(duration: number | null) {
+  if (!duration) return ''
+  const seconds = Math.round(duration), two = (part: number) => String(part).padStart(2, '0'), hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds / 60) % 60
+  return `${hours ? `${hours}:${two(minutes)}` : minutes}:${two(seconds % 60)}`
+}
+
 /** How many seconds the queue still has, or null when that can't be known. */
 function rest(queue: Queue, songs: Song[]) {
   if (!songs.length || queue.repeat_mode !== 'off' || (queue.current_index ?? 0) + songs.length < queue.items || songs.some(({ duration }) => !duration)) return null
@@ -34,7 +41,7 @@ export function report(ctx: Context, player: Player) {
     note: '', playing: plays, liked: item && item.media_type === 'track' ? item.favorite === true : null,
     until: plays && left !== null ? end(queue, left) : null, left: plays ? null : left, following: Math.max(0, queue.items - 1 - (queue.current_index ?? -1)),
     next: songs[1] ? words(ctx, songs[1]) : null,
-    items: places(queue).slice(0, most.songs).map(({ song, now, fixed }) => ({ id: song.queue_item_id, ...words(ctx, song), length: song.duration || null, now, fixed })),
+    items: places(queue).slice(0, most.songs).map(({ song, now, fixed }) => ({ id: song.queue_item_id, ...words(ctx, song), length: clock(song.duration), now, fixed })),
   }
 }
 
