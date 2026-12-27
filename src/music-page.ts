@@ -49,13 +49,15 @@ const rooms = (narrow = false) => modify(lines(0, fitList(p('speakers'), { limit
 
 const wallpaper = shader('meshGradient', { colors: imageColors(p('artwork')), speed: 0.15 })
 const beside = (gap: number, ...nodes: WidgetNode[]) => stack({ axis: 'horizontal', align: 'stretch', gap, fill: true }, ...nodes)
+/** In the middle of the height it gets. */
+const middle = (gap: number, ...nodes: WidgetNode[]) => stack({ axis: 'vertical', align: 'stretch', justify: 'center', gap, fill: true }, ...nodes)
 const inset = { vertical: 28, start: 32, end: 32 }
 const resting = (across: boolean) => stack({ axis: across ? 'horizontal' : 'vertical', align: across ? 'center' : 'stretch', gap: 36, fill: true }, square(16), across ? wide(lines(20, words(48, 3), position(false))) : lines(20, words(44), position(false)))
-const player = (title: number) => stack({ axis: 'vertical', align: 'stretch', gap: 18 }, words(title), position(true), controls(40), volume)
+const player = (title: number) => lines(32, lines(18, words(title), position(true), controls(40)), volume)
 
 export default preview(make('page', 'Music', [page], {
-  'page/landscape': { padding: inset, background: wallpaper, root: column(20, beside(28, square(14), wide(stack({ axis: 'vertical', align: 'stretch', justify: 'center', fill: true }, player(30)))), rooms()), ambient: resting(true) },
-  'page/regular/landscape': { padding: inset, background: wallpaper, root: column(24, beside(40, wide(column(18, art(16), player(30))), wide(next)), rooms()), ambient: resting(true) },
+  'page/landscape': { padding: inset, background: wallpaper, root: column(20, beside(28, square(14), wide(middle(0, player(30)))), rooms()), ambient: resting(true) },
+  'page/regular/landscape': { padding: inset, background: wallpaper, root: column(24, beside(40, wide(middle(18, art(16), player(30))), wide(next)), rooms()), ambient: resting(true) },
   'page/portrait': { padding: inset, background: wallpaper, root: column(20, art(16), player(30), rooms(true)), ambient: resting(false) },
-  'page/regular/portrait': { padding: inset, background: wallpaper, root: column(24, stack({ axis: 'horizontal', align: 'center', gap: 28 }, modify(art(16), frame({ width: 260, height: 260 })), wide(stack({ axis: 'vertical', align: 'stretch', justify: 'center', fill: true }, player(30)))), next, rooms()), ambient: resting(false) },
+  'page/regular/portrait': { padding: inset, background: wallpaper, root: column(24, stack({ axis: 'horizontal', align: 'center', gap: 28 }, modify(art(16), frame({ width: 260, height: 260 })), wide(middle(0, player(30)))), next, rooms()), ambient: resting(false) },
 }), { at: sample.at, zone: sample.zone, reports: { page: sample.page } })
