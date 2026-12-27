@@ -1,5 +1,5 @@
 // The Music page: the song, its controls, what follows and which rooms play.
-import { background, button, clip, fitList, frame, icon, image, imageColors, input, joined, level, marquee, modify, padding, pager, preview, progress, range, shader, stack, text, value, when } from 'haku-sdk/widgets'
+import { background, button, clip, fitList, frame, icon, image, imageColors, input, joined, level, marquee, modify, padding, pager, paint, preview, progress, range, shader, stack, text, toggle, value, when } from 'haku-sdk/widgets'
 import type { WidgetNode, WidgetPredicate } from 'haku-sdk/widgets'
 import { most, page as capability } from './capabilities.ts'
 import { column, cover, firm, has, is, isnt, length, line, lines, make, name, places, quiet, tap, wide, apart } from './parts.ts'
@@ -12,12 +12,17 @@ const playing = { field: p('state'), equals: 'playing' }, titledSong = has(p('ti
 const glyph = (name: Glyph, size: number, action: Parameters<typeof page.action>[0], label: string, args: Record<string, boolean> = {}, look?: 'accent' | 'subdued') =>
   button(undefined, page.action(action), { label, plain: true, args, ...look ? { emphasis: look } : {}, style: () => icon(name, undefined, size, true) })
 const either = (...nodes: WidgetNode[]) => stack({ axis: 'horizontal', align: 'center' }, ...nodes)
+/** Changes with the tap, and back again when Music Assistant refuses. */
+const heart = (size: number) => toggle(p('liked'), page.action('like'), {
+  label: 'Favorite', arg: 'on', plain: true, emphasis: 'subdued', policy: { send: 'release', feedback: 'optimistic' },
+  style: ({ value: liked }) => either(when(paint(icon('favorite', undefined, size, true), 'accent'), is(liked, true)), when(icon('favorite', undefined, size), isnt(liked, true))),
+})
 const controls = (size: number) => stack({ axis: 'horizontal', align: 'center', justify: 'between' },
   either(when(glyph('shuffle', size * 0.7, 'setShuffle', 'Shuffle', { shuffle: true }, 'subdued'), isnt(p('shuffle'), true)), when(glyph('shuffle', size * 0.7, 'setShuffle', 'Shuffle', { shuffle: false }, 'accent'), is(p('shuffle'), true))),
   glyph('skip_previous', size, 'previous', 'Previous'),
   either(when(glyph('pause', size * 1.2, 'pause', 'Pause'), playing), when(glyph('play_arrow', size * 1.2, 'play', 'Play'), { ...playing, not: true })),
   glyph('skip_next', size, 'next', 'Next'),
-  either(when(glyph('favorite', size * 0.7, 'like', 'Unlike', { on: false }, 'accent'), is(p('liked'), true)), when(button(undefined, page.action('like'), { label: 'Like', plain: true, args: { on: true }, emphasis: 'subdued', style: () => icon('favorite', undefined, size * 0.7) }), isnt(p('liked'), true))))
+  heart(size * 0.7))
 
 const position = (times: boolean) => when(progress(p('position'), p('duration'), { at: p('positionAt'), running: playing, ...times ? { times: true, seek: { action: page.action('seek'), arg: 'position', when: [is(p('seek'), true)] } } : {} }), has(p('duration')))
 const volume = when(range(p('volume'), page.action('setVolume'), { label: 'Volume', arg: 'volume', min: 0, max: 100, step: 1, track: 'groove', ends: { low: 'volume_down', high: 'volume_up' } }), has(p('volume')))

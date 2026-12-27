@@ -16,3 +16,11 @@ test('only Music Assistant gets the token, and nothing else is reached', () => {
   assert.deepEqual(runtime.local.map(({ setting }: { setting: string }) => setting), ['address'])
   assert.deepEqual(runtime.sendTo, { token: ['local:address'] })
 })
+
+test('the heart follows the tap, before Music Assistant answers', async () => {
+  const text = await readFile(new URL('../release/satorusaka.music-assistant.page.widget.json', import.meta.url), 'utf8')
+  const found: { type: string; policy?: unknown }[] = []
+  JSON.parse(text, (_, value) => { if (value?.action?.name === 'like') found.push(value); return value })
+  assert.ok(found.length > 0)
+  for (const { type, policy } of found) assert.deepEqual([type, policy], ['toggle', { send: 'release', feedback: 'optimistic' }])
+})
