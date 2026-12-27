@@ -9,20 +9,20 @@ import * as sample from './sample.ts'
 const page = input('page', capability.name), p = page.field
 const playing = { field: p('state'), equals: 'playing' }, titledSong = has(p('title')), queued = is(p('note'), '')
 
-const glyph = (name: Glyph, size: number, action: Parameters<typeof page.action>[0], label: string, args: Record<string, boolean> = {}, look?: 'accent' | 'subdued') =>
-  button(undefined, page.action(action), { label, plain: true, args, ...look ? { emphasis: look } : {}, style: () => icon(name, undefined, size, true) })
+const glyph = (name: Glyph, size: number, action: Parameters<typeof page.action>[0], label: string) =>
+  button(undefined, page.action(action), { label, plain: true, style: () => icon(name, undefined, size, true) })
 const either = (...nodes: WidgetNode[]) => stack({ axis: 'horizontal', align: 'center' }, ...nodes)
 /** Changes with the tap, and back again when Music Assistant refuses. */
-const heart = (size: number) => toggle(p('liked'), page.action('like'), {
-  label: 'Favorite', arg: 'on', plain: true, emphasis: 'subdued', policy: { send: 'release', feedback: 'optimistic' },
-  style: ({ value: liked }) => either(when(paint(icon('favorite', undefined, size, true), 'accent'), is(liked, true)), when(icon('favorite', undefined, size), isnt(liked, true))),
+const flips = (name: Glyph, size: number, field: 'liked' | 'shuffle', action: 'like' | 'setShuffle', arg: string, label: string, hollow = false) => toggle(p(field), page.action(action), {
+  label, arg, plain: true, emphasis: 'subdued', policy: { send: 'release', feedback: 'optimistic' },
+  style: ({ value: on }) => either(when(paint(icon(name, undefined, size, true), 'accent'), is(on, true)), when(icon(name, undefined, size, !hollow), isnt(on, true))),
 })
 const controls = (size: number) => stack({ axis: 'horizontal', align: 'center', justify: 'between' },
-  either(when(glyph('shuffle', size * 0.7, 'setShuffle', 'Shuffle', { shuffle: true }, 'subdued'), isnt(p('shuffle'), true)), when(glyph('shuffle', size * 0.7, 'setShuffle', 'Shuffle', { shuffle: false }, 'accent'), is(p('shuffle'), true))),
+  flips('shuffle', size * 0.7, 'shuffle', 'setShuffle', 'shuffle', 'Shuffle'),
   glyph('skip_previous', size, 'previous', 'Previous'),
   either(when(glyph('pause', size * 1.2, 'pause', 'Pause'), playing), when(glyph('play_arrow', size * 1.2, 'play', 'Play'), { ...playing, not: true })),
   glyph('skip_next', size, 'next', 'Next'),
-  heart(size * 0.7))
+  flips('favorite', size * 0.7, 'liked', 'like', 'on', 'Favorite', true))
 
 const position = (times: boolean) => when(progress(p('position'), p('duration'), { at: p('positionAt'), running: playing, ...times ? { times: true, seek: { action: page.action('seek'), arg: 'position', when: [is(p('seek'), true)] } } : {} }), has(p('duration')))
 const volume = when(range(p('volume'), page.action('setVolume'), { label: 'Volume', arg: 'volume', min: 0, max: 100, step: 1, track: 'groove', ends: { low: 'volume_down', high: 'volume_up' } }), has(p('volume')))
