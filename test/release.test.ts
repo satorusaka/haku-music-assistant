@@ -24,3 +24,9 @@ test('the heart and shuffle follow the tap, before Music Assistant answers', asy
   assert.deepEqual([...new Set(found.map(({ action }) => action.name))].sort(), ['like', 'setShuffle'])
   for (const { type, policy } of found) assert.deepEqual([type, policy], ['toggle', { send: 'release', feedback: 'optimistic' }])
 })
+
+test('only a small screen leaves out what is next', async () => {
+  const { layouts } = await read('release/satorusaka.music-assistant.page.widget.json')
+  const without = layouts.filter((layout: object) => !JSON.stringify(layout).includes('page.items')).map(({ size }: { size?: string }) => size)
+  assert.deepEqual(without, ['compact', 'compact'])
+})

@@ -61,8 +61,8 @@ const resting = (across: boolean) => stack({ axis: across ? 'horizontal' : 'vert
 const player = (title: number) => lines(32, lines(18, words(title), position(true), controls(40)), volume)
 
 export default preview(make('page', 'Music', [page], {
-  'page/landscape': { padding: inset, background: wallpaper, root: column(20, beside(28, square(14), wide(middle(0, player(30)))), rooms()), ambient: resting(true) },
-  'page/regular/landscape': { padding: inset, background: wallpaper, root: column(24, beside(40, wide(middle(18, art(16), player(30))), wide(next)), rooms()), ambient: resting(true) },
-  'page/portrait': { padding: inset, background: wallpaper, root: column(20, art(16), player(30), rooms(true)), ambient: resting(false) },
-  'page/regular/portrait': { padding: inset, background: wallpaper, root: column(24, stack({ axis: 'horizontal', align: 'center', gap: 28 }, modify(art(16), frame({ width: 260, height: 260 })), wide(middle(0, player(30)))), next, rooms()), ambient: resting(false) },
+  'page/compact/landscape': { padding: inset, background: wallpaper, root: column(20, beside(28, square(14), wide(middle(0, player(30)))), rooms()), ambient: resting(true) },
+  'page/landscape': { padding: inset, background: wallpaper, root: column(24, beside(40, wide(middle(18, art(16), player(30))), wide(next)), rooms()), ambient: resting(true) },
+  'page/compact/portrait': { padding: inset, background: wallpaper, root: column(20, art(16), player(30), rooms(true)), ambient: resting(false) },
+  'page/portrait': { padding: inset, background: wallpaper, root: column(24, stack({ axis: 'horizontal', align: 'center', gap: 28 }, modify(art(16), frame({ width: 260, height: 260 })), wide(middle(0, player(30)))), next, rooms()), ambient: resting(false) },
 }), { at: sample.at, zone: sample.zone, reports: { page: sample.page } })
