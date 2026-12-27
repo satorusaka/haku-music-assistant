@@ -279,6 +279,8 @@ var __module = (() => {
   var players = /* @__PURE__ */ new Map();
   var queues = /* @__PURE__ */ new Map();
   var songs = /* @__PURE__ */ new Map();
+  var hearts = /* @__PURE__ */ new Map();
+  var liked = (item) => hearts.get(item.uri)?.liked ?? item.favorite === true;
   var socket = "events";
   var opened = false;
   var current = false;
@@ -296,6 +298,7 @@ var __module = (() => {
     players.clear();
     queues.clear();
     songs.clear();
+    hearts.clear();
     for (const player of everyone) players.set(player.player_id, player);
     for (const queue2 of all) queues.set(queue2.queue_id, queue2);
     current = true;
@@ -311,6 +314,19 @@ var __module = (() => {
     while (wanted.length) await Promise.all(wanted.splice(0, 4).map(async ({ queue_id, current_index }) => {
       const from = current_index ?? 0;
       songs.set(queue_id, { from, items: await call(ctx, "player_queues/items", { queue_id, limit: most.songs, offset: from }), stale: false });
+    }));
+    await look(ctx);
+  }
+  async function look(ctx) {
+    const on = new Map([...queues.values()].flatMap(({ items, current_item }) => {
+      const item = items ? current_item?.media_item : null;
+      return item?.media_type === "track" ? [[item.uri, item]] : [];
+    }));
+    for (const uri of hearts.keys()) if (!on.has(uri)) hearts.delete(uri);
+    const wanted = [...on.values()].filter(({ uri, item_id, provider }) => !hearts.has(uri) && item_id && provider);
+    while (wanted.length) await Promise.all(wanted.splice(0, 4).map(async ({ uri, item_id, provider }) => {
+      const found = await call(ctx, "music/get_library_item", { media_type: "track", item_id, provider_instance_id_or_domain: provider }).catch(() => void 0);
+      if (found !== void 0) hearts.set(uri, { liked: found?.favorite === true, library: found?.uri ?? (provider === "library" ? uri : null) });
     }));
   }
   async function connect(ctx) {
@@ -391,10 +407,11 @@ var __module = (() => {
       }
       case "favorite_updated": {
         if (!data || data.user_id && user && data.user_id !== user) return;
-        for (const queue2 of queues.values()) for (const item of [queue2.current_item?.media_item, ...upcoming(queue2).map(({ media_item }) => media_item)]) if (item?.uri === data.uri) {
-          item.favorite = data.favorite;
-          change.changed = true;
+        for (const [uri, heart] of hearts) {
+          if (heart.library === data.uri) heart.liked = data.favorite === true;
+          else if (!heart.library) hearts.delete(uri);
         }
+        change.changed = true;
         return;
       }
       case "media_item_played":
@@ -433,7 +450,7 @@ var __module = (() => {
     return {
       note: "",
       playing: plays,
-      liked: item && item.media_type === "track" ? item.favorite === true : null,
+      liked: item && item.media_type === "track" ? liked(item) : null,
       until: plays && left !== null ? end(queue2, left) : null,
       left: plays ? null : left,
       following: Math.max(0, queue2.items - 1 - (queue2.current_index ?? -1)),
@@ -623,7 +640,7 @@ var __module = (() => {
   function report4(ctx, player) {
     const media2 = report3(ctx, player), queue2 = report2(ctx, player), group3 = group2(ctx, player);
     if (!media2 || !queue2 || !group3) return null;
-    const { state: state2, duration, position: position2, positionAt, shuffle, artwork, supports } = media2, { note, liked, until, left } = queue2;
+    const { state: state2, duration, position: position2, positionAt, shuffle, artwork, supports } = media2, { note, liked: liked2, until, left } = queue2;
     return {
       note,
       state: state2,
@@ -637,7 +654,7 @@ var __module = (() => {
       shuffle,
       seek: supports.seek,
       volume: group3.volume,
-      liked,
+      liked: liked2,
       until,
       left,
       items: queue2.items.filter(({ now }) => !now).slice(0, most.pageSongs).map(({ now, ...song }) => song),

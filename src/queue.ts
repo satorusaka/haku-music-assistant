@@ -2,7 +2,7 @@
 import { artists, call, cover, picture, short } from './api.ts'
 import type { Context, Player, Queue, Song } from './api.ts'
 import { longest, most } from './capabilities.ts'
-import { lead, playing, upcoming } from './house.ts'
+import { lead, liked as hearted, playing, upcoming } from './house.ts'
 
 const words = (ctx: Context, { name, image, media_item: item }: Song) => ({ title: short(item?.name || name), artist: short(artists(item), longest.line), picture: picture(ctx, image, 160) ?? picture(ctx, cover(item), 160) })
 /** Songs up to here have started to load, so Music Assistant keeps them where they are. */
@@ -38,7 +38,7 @@ export function report(ctx: Context, player: Player) {
   if (!songs.length) return { ...nothing, note: 'Nothing up next' }
   const left = rest(queue, songs), plays = first.playback_state === 'playing', item = queue.current_item?.media_item
   return {
-    note: '', playing: plays, liked: item && item.media_type === 'track' ? item.favorite === true : null,
+    note: '', playing: plays, liked: item && item.media_type === 'track' ? hearted(item) : null,
     until: plays && left !== null ? end(queue, left) : null, left: plays ? null : left, following: Math.max(0, queue.items - 1 - (queue.current_index ?? -1)),
     next: songs[1] ? words(ctx, songs[1]) : null,
     items: places(queue).slice(0, most.songs).map(({ song, now, fixed }) => ({ id: song.queue_item_id, ...words(ctx, song), length: clock(song.duration), now, fixed })),

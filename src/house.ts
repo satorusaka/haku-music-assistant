@@ -1,13 +1,17 @@
 // What Haku knows of the speakers and their queues. Read once over HTTP, then kept up to date by the socket.
 import type { RuntimeConnectionEvent } from 'haku-sdk/runtime'
 import { base, call, supported } from './api.ts'
-import type { Context, Player, Queue, Song } from './api.ts'
+import type { Context, Item, Player, Queue, Song } from './api.ts'
 import { most } from './capabilities.ts'
 
 export const players = new Map<string, Player>()
 export const queues = new Map<string, Queue>()
 /** The songs from the current one on, for each queue. `stale` ones are read again before the next report. */
 const songs = new Map<string, { from: number; items: Song[]; stale: boolean }>()
+
+/** Whether each current song is liked, and its address in the library if it is there. A queue only knows this from when a song was added. */
+const hearts = new Map<string, { liked: boolean; library: string | null }>()
+export const liked = (item: Item) => hearts.get(item.uri)?.liked ?? item.favorite === true
 
 const socket = 'events'
 let opened = false
@@ -29,7 +33,7 @@ export const upcoming = (queue: Queue) => songs.get(queue.queue_id)?.items ?? []
 /** Reads every speaker and queue. */
 export async function read(ctx: Context) {
   const [everyone, all] = await Promise.all([call<Player[]>(ctx, 'players/all'), call<Queue[]>(ctx, 'player_queues/all')])
-  players.clear(); queues.clear(); songs.clear()
+  players.clear(); queues.clear(); songs.clear(); hearts.clear()
   for (const player of everyone) players.set(player.player_id, player)
   for (const queue of all) queues.set(queue.queue_id, queue)
   current = true
@@ -48,6 +52,19 @@ async function catchUp(ctx: Context) {
   while (wanted.length) await Promise.all(wanted.splice(0, 4).map(async ({ queue_id, current_index }) => {
     const from = current_index ?? 0
     songs.set(queue_id, { from, items: await call<Song[]>(ctx, 'player_queues/items', { queue_id, limit: most.songs, offset: from }), stale: false })
+  }))
+  await look(ctx)
+}
+
+/** Asks for the hearts of the songs that are on now. A song of a music service has one once it is in the library. */
+async function look(ctx: Context) {
+  const on = new Map([...queues.values()].flatMap(({ items, current_item }) => { const item = items ? current_item?.media_item : null; return item?.media_type === 'track' ? [[item.uri, item] as const] : [] }))
+  for (const uri of hearts.keys()) if (!on.has(uri)) hearts.delete(uri)
+  const wanted = [...on.values()].filter(({ uri, item_id, provider }) => !hearts.has(uri) && item_id && provider)
+  while (wanted.length) await Promise.all(wanted.splice(0, 4).map(async ({ uri, item_id, provider }) => {
+    // Without an answer the queue's own word stands.
+    const found = await call<Item | null>(ctx, 'music/get_library_item', { media_type: 'track', item_id, provider_instance_id_or_domain: provider }).catch(() => undefined)
+    if (found !== undefined) hearts.set(uri, { liked: found?.favorite === true, library: found?.uri ?? (provider === 'library' ? uri : null) })
   }))
 }
 
@@ -123,7 +140,12 @@ function take(event: string, id: string, data: any, change: Change, now: number)
     }
     case 'favorite_updated': {
       if (!data || (data.user_id && user && data.user_id !== user)) return
-      for (const queue of queues.values()) for (const item of [queue.current_item?.media_item, ...upcoming(queue).map(({ media_item }) => media_item)]) if (item?.uri === data.uri) { item!.favorite = data.favorite; change.changed = true }
+      for (const [uri, heart] of hearts) {
+        if (heart.library === data.uri) heart.liked = data.favorite === true
+        // A like puts a song in the library, so this may be one that wasn't there yet.
+        else if (!heart.library) hearts.delete(uri)
+      }
+      change.changed = true
       return
     }
     case 'media_item_played': case 'playlog_updated':

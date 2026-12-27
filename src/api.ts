@@ -4,7 +4,7 @@ import { longest } from './capabilities.ts'
 
 export type Context = RuntimeContext<{ address: string }>
 export type Picture = { type?: string; proxy_id?: string | null } | null | undefined
-export type Item = { uri: string; name: string; media_type: string; is_playable?: boolean; image?: Picture; metadata?: { images?: Picture[] | null } | null; artists?: { name: string }[]; owner?: string | null; album?: (Item & { image?: Picture }) | null; favorite?: boolean | null; duration?: number | null }
+export type Item = { uri: string; item_id?: string; provider?: string; name: string; media_type: string; is_playable?: boolean; image?: Picture; metadata?: { images?: Picture[] | null } | null; artists?: { name: string }[]; owner?: string | null; album?: (Item & { image?: Picture }) | null; favorite?: boolean | null; duration?: number | null }
 export type Song = { queue_item_id: string; name: string; duration: number | null; image?: Picture; media_item?: Item | null }
 export type Queue = {
   queue_id: string; active: boolean; display_name: string; available: boolean; items: number; shuffle_enabled: boolean; repeat_mode: 'off' | 'one' | 'all' | 'unknown'; current_index: number | null; last_locked_index?: number | null

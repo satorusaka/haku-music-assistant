@@ -105,6 +105,38 @@ test('a like made elsewhere shows here, and another person’s doesn’t', async
   assert.equal(reports.filter(({ capability, value }) => capability.endsWith('queue.v1') && value?.liked).length, 1)
 })
 
+test('a heart stays when the queue changes, since a queue never knows of new likes', async () => {
+  await using music = await start(home => { home.answers['music/get_library_item'] = { uri: 'library://track/s1', favorite: true } })
+  await music.ready()
+  const looks = music.asked('music/get_library_item').length
+  assert.equal((await music.report(living, 'queue')).liked, true, 'liked before it was put in the queue')
+  music.event('favorite_updated', 'library://track/s1', { uri: 'library://track/s1', favorite: null, user_id: 'haku' })
+  await music.until(reports => reports.some(({ value }) => value?.liked === false))
+  music.event('favorite_updated', 'library://track/s1', { uri: 'library://track/s1', favorite: true, user_id: 'haku' })
+  await music.until(reports => reports.some(({ value }) => value?.liked === true))
+  music.event('queue_updated', 'living', { ...music.home.queues[0], shuffle_enabled: true })
+  await music.until(reports => reports.some(({ value }) => value?.shuffle === true))
+  assert.equal((await music.report(living, 'queue')).liked, true)
+  assert.equal((await music.report(living, 'page')).liked, true)
+  assert.equal(music.asked('music/get_library_item').length, looks, 'one look for each song')
+})
+
+test('a song from a music service gets its heart when a like puts it in the library', async () => {
+  const online = song('s1', 'Low Season', 'Violet Hour', 'a')
+  Object.assign(online.media_item, { uri: 'ytmusic--b://track/xyz', provider: 'ytmusic--b', item_id: 'xyz' })
+  await using music = await start(home => { home.songs.living = [online, ...home.songs.living!.slice(1)]; home.queues[0].current_item = online })
+  await music.ready()
+  assert.equal((await music.report(living, 'queue')).liked, false)
+  assert.deepEqual(music.asked('music/get_library_item')[0], { media_type: 'track', item_id: 'xyz', provider_instance_id_or_domain: 'ytmusic--b' })
+  assert.equal(await music.tap(living, 'page', 'like', { on: true }), 'accepted')
+  assert.deepEqual(music.asked('music/favorites/set_item'), [{ item: 'ytmusic--b://track/xyz', favorite: true }])
+  music.home.answers['music/get_library_item'] = { uri: 'library://track/90', favorite: true }
+  music.event('favorite_updated', 'library://track/90', { uri: 'library://track/90', favorite: true, user_id: 'haku' })
+  await music.until(reports => reports.some(({ value }) => value?.liked === true))
+  music.event('favorite_updated', 'library://track/90', { uri: 'library://track/90', favorite: null, user_id: 'haku' })
+  await music.until(reports => reports.some(({ value }) => value?.liked === false))
+})
+
 const grouped = (home: Home) => {
   Object.assign(home.players[0], { group_members: ['living', 'kitchen'], group_volume: 33 })
   Object.assign(home.players[1], { playback_state: 'playing', synced_to: 'living', active_source: 'living', volume_level: 31 })

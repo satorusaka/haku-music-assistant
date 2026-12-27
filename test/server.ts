@@ -18,7 +18,7 @@ export const player = (id: string, name: string, change: object = {}): any => ({
 })
 export const song = (id: string, title: string, artist: string, letter: string | null, change: object = {}): any => ({
   queue_id: 'x', queue_item_id: id, name: `${artist} - ${title}`, duration: 200, index: 0, available: true, image: thumb(letter),
-  media_item: { uri: `library://track/${id}`, media_type: 'track', name: title, artists: [{ name: artist }], album: { name: `${title} LP` }, favorite: null }, ...change,
+  media_item: { item_id: id, provider: 'library', uri: `library://track/${id}`, media_type: 'track', name: title, artists: [{ name: artist }], album: { name: `${title} LP` }, favorite: null }, ...change,
 })
 export const queueOf = (id: string, songs: any[], change: object = {}): any => ({
   queue_id: id, active: songs.length > 0, display_name: id, available: true, items: songs.length, shuffle_enabled: false, repeat_mode: 'off', current_index: songs.length ? 0 : null, last_locked_index: songs.length ? 0 : null,
