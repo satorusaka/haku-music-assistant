@@ -1,0 +1,388 @@
+{
+  "name": "satorusaka.music-assistant.page.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "note",
+      "state",
+      "title",
+      "artist",
+      "album",
+      "artwork",
+      "duration",
+      "position",
+      "positionAt",
+      "shuffle",
+      "seek",
+      "volume",
+      "liked",
+      "until",
+      "left",
+      "items",
+      "speakers"
+    ],
+    "properties": {
+      "note": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "state": {
+        "type": "string",
+        "maxLength": 16,
+        "enum": [
+          "playing",
+          "paused",
+          "idle"
+        ]
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 96,
+        "nullable": true
+      },
+      "artist": {
+        "type": "string",
+        "maxLength": 64,
+        "nullable": true
+      },
+      "album": {
+        "type": "string",
+        "maxLength": 96,
+        "nullable": true
+      },
+      "artwork": {
+        "type": "string",
+        "maxLength": 160,
+        "format": "picture",
+        "nullable": true
+      },
+      "duration": {
+        "type": "number",
+        "nullable": true
+      },
+      "position": {
+        "type": "number",
+        "nullable": true
+      },
+      "positionAt": {
+        "type": "string",
+        "maxLength": 32,
+        "nullable": true
+      },
+      "shuffle": {
+        "type": "boolean",
+        "nullable": true
+      },
+      "seek": {
+        "type": "boolean"
+      },
+      "volume": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "nullable": true
+      },
+      "liked": {
+        "type": "boolean",
+        "nullable": true
+      },
+      "until": {
+        "type": "string",
+        "maxLength": 32,
+        "nullable": true
+      },
+      "left": {
+        "type": "number",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 30,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "artist",
+            "picture",
+            "length",
+            "fixed"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "artist": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "picture": {
+              "type": "string",
+              "maxLength": 160,
+              "format": "picture",
+              "nullable": true
+            },
+            "length": {
+              "type": "string",
+              "maxLength": 12
+            },
+            "fixed": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "speakers": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "object",
+          "required": [
+            "row",
+            "id1",
+            "name1",
+            "member1",
+            "fixed1",
+            "id2",
+            "name2",
+            "member2",
+            "fixed2",
+            "id3",
+            "name3",
+            "member3",
+            "fixed3",
+            "id4",
+            "name4",
+            "member4",
+            "fixed4"
+          ],
+          "properties": {
+            "row": {
+              "type": "string",
+              "maxLength": 8
+            },
+            "id1": {
+              "type": "string",
+              "maxLength": 128,
+              "nullable": true
+            },
+            "name1": {
+              "type": "string",
+              "maxLength": 80,
+              "nullable": true
+            },
+            "member1": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "fixed1": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "id2": {
+              "type": "string",
+              "maxLength": 128,
+              "nullable": true
+            },
+            "name2": {
+              "type": "string",
+              "maxLength": 80,
+              "nullable": true
+            },
+            "member2": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "fixed2": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "id3": {
+              "type": "string",
+              "maxLength": 128,
+              "nullable": true
+            },
+            "name3": {
+              "type": "string",
+              "maxLength": 80,
+              "nullable": true
+            },
+            "member3": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "fixed3": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "id4": {
+              "type": "string",
+              "maxLength": 128,
+              "nullable": true
+            },
+            "name4": {
+              "type": "string",
+              "maxLength": 80,
+              "nullable": true
+            },
+            "member4": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "fixed4": {
+              "type": "boolean",
+              "nullable": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {
+    "play": {
+      "args": {
+        "type": "object",
+        "required": [],
+        "properties": {}
+      }
+    },
+    "pause": {
+      "args": {
+        "type": "object",
+        "required": [],
+        "properties": {}
+      }
+    },
+    "next": {
+      "args": {
+        "type": "object",
+        "required": [],
+        "properties": {}
+      }
+    },
+    "previous": {
+      "args": {
+        "type": "object",
+        "required": [],
+        "properties": {}
+      }
+    },
+    "seek": {
+      "args": {
+        "type": "object",
+        "required": [
+          "position"
+        ],
+        "properties": {
+          "position": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 604800
+          }
+        }
+      }
+    },
+    "setShuffle": {
+      "args": {
+        "type": "object",
+        "required": [
+          "shuffle"
+        ],
+        "properties": {
+          "shuffle": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "setVolume": {
+      "args": {
+        "type": "object",
+        "required": [
+          "volume"
+        ],
+        "properties": {
+          "volume": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "like": {
+      "args": {
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "jump": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "remove": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "add": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "leave": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  }
+}
