@@ -15,6 +15,8 @@ A Haku extension for your own [Music Assistant](https://www.music-assistant.io):
 
 Your speakers also work with Haku's own media widgets, and a display can show its cover page when a speaker starts playing.
 
+Other full pages can show how long you listened this week.
+
 ## Set it up
 
 You need Music Assistant 2.11 or newer, and Haku 0.3.0 or newer.
@@ -68,6 +70,7 @@ Needs Node 24. `npm install` brings [haku-sdk](https://github.com/satorusaka/Hak
 | `src/module.ts` | The module Haku runs in its sandbox. It uses `house.ts` (the live connection), `speakers.ts`, `queue.ts`, `rooms.ts` (groups and other rooms), `shelves.ts` (the library), `figures.ts` (listening) and `page.ts` |
 | `src/capabilities.ts` | What the module reports to the widgets |
 | `src/up-next.ts`, `src/library.ts`, `src/speaker-widgets.ts`, `src/listening.ts`, `src/music-page.ts` | The widgets; `src/parts.ts` holds what they share |
+| `src/complications.ts` | The small readings for full pages |
 | `release/`, `haku-extension.json` | What Haku installs. Generated: run `npm run build` |
 
 Tested with Music Assistant 2.11.2.
