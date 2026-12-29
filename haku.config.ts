@@ -14,7 +14,7 @@ export default defineExtension({
   icon: 'library_music',
   iconFile: 'icon.png',
   repository: 'satorusaka/haku-music-assistant',
-  version: '1.1.0',
+  version: '1.2.0',
   haku: '0.3.0',
   widgets: [upNext, libraryWidget, speakersWidget, hereWidget, listeningWidget, music],
   complications,

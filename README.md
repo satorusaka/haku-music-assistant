@@ -7,7 +7,7 @@ A Haku extension for your own [Music Assistant](https://www.music-assistant.io):
 - **Up next** (2×1 to 4×1, 2×2, 2×3 to 3×8, 4×2 to 4×8, and 6×3 to 8×8): the songs to come. Tap one to play it, or × to remove it.
 - **Library** (2×2 to 2×8, 4×2 to 4×8): one shelf per widget: recents, playlists, albums, radio, recently added or suggestions for you. Tapping plays now, plays next or adds to the queue, as you choose.
 - **Speakers** (2×2 to 2×8, 4×2 to 4×8): which speakers play together, and how loud.
-- **Play here** (2×1 to 4×1, 2×2, 4×2 to 4×4): moves the music from another room to this one.
+- **Play here** (2×1 to 4×1, 2×2, 4×2 to 4×6): moves the music from another room to this one.
 - **Listening** (2×2, 4×2, 4×4 to 4×6): the last seven days: hours, a bar per day and your top artists.
 - **Music**: a full page with the song, its controls, the queue and your speakers.
 

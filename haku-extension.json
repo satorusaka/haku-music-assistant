@@ -5,7 +5,7 @@
   "description": "The queue, library and speaker groups of your own Music Assistant.",
   "icon": "library_music",
   "repository": "satorusaka/haku-music-assistant",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": {
     "serverMajor": 1,
     "haku": "0.3.0"
@@ -30,7 +30,7 @@
     },
     {
       "path": "release/satorusaka.music-assistant.play-here.widget.json",
-      "sha256": "7bf406a93d910422fc0d4170cc159099ebd32468b4d0af98ff17084d2a99414f"
+      "sha256": "6c127a5b972ee520d39586a6ef6b3e5e93f08128be2e3a0eff97077f162a36a2"
     },
     {
       "path": "release/satorusaka.music-assistant.speakers.widget.json",

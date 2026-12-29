@@ -42,5 +42,5 @@ export const hereWidget = preview(make('play-here', 'Play here', [elsewhere], {
   '2x1..4x1': capsule(column(0, when(one(38, item => wide(tap(elsewhere.action('bring'), 'Play here', { id: item.id! }, line(10, cover(item.picture!, 36, 18), wide(lines(0, name('Play here'), quiet(item.room!))))))), is(e('note'), '')),
     when(line(10, level(icon('speaker', undefined, 24), 'secondary'), wide(level(text(e('note'), 'body', { size: 12, lines: 2 }), 'secondary'))), isnt(e('note'), '')))),
   '2x2': artwork(rooms(one(108, item => single(item.picture!, [name(item.title!, 13)], wide(lines(0, name(item.room!, 13, 2))), line(0, here(item, 'wide'))))), { image: e('cover'), when: [has(e('cover'))] }),
-  '4x2..4x4': rooms(column(2, caption('speaker', 'Playing elsewhere', arrows), pages(e('items'), most.rooms, 42, 'id', room))),
-}), { at: sample.at, zone: sample.zone, reports: { elsewhere: sample.elsewhere } })
+  '4x2..4x6': rooms(column(2, caption('speaker', 'Playing elsewhere', arrows), pages(e('items'), most.rooms, 42, 'id', room))),
+}, {}, '1.1.0'), { at: sample.at, zone: sample.zone, reports: { elsewhere: sample.elsewhere } })

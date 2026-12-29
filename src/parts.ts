@@ -8,8 +8,8 @@ export type Glyph = Parameters<typeof icon>[0]
 type Action = Parameters<typeof button>[1]
 
 const palette = { rail: { light: '#dbdbd8', dark: '#313236' }, white: { light: '#ffffff', dark: '#ffffff' } }
-export const make = (key: string, title: string, inputs: Parameters<typeof widget>[3], layouts: Parameters<typeof widget>[4], settings: Parameters<typeof widget>[5] = {}) =>
-  widget(`satorusaka.music-assistant.${key}`, '1.0.0', title, inputs, layouts, settings, palette)
+export const make = (key: string, title: string, inputs: Parameters<typeof widget>[3], layouts: Parameters<typeof widget>[4], settings: Parameters<typeof widget>[5] = {}, release = '1.0.0') =>
+  widget(`satorusaka.music-assistant.${key}`, release, title, inputs, layouts, settings, palette)
 
 export const is = (field: WidgetRef, equals: string | boolean | number): WidgetPredicate => ({ field, equals })
 export const isnt = (field: WidgetRef, equals: string | boolean | number): WidgetPredicate => ({ field, equals, not: true })
